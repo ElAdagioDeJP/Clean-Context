@@ -1,1 +1,88 @@
 # Context-Clean
+
+[![Node.js](https://img.shields.io/badge/Node.js-24+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![MCP](https://img.shields.io/badge/MCP-Stdio%20Server-000000)](https://modelcontextprotocol.io/)
+[![Clients](https://img.shields.io/badge/Clients-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-6366f1)](#instalación-rápida)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Sistema unificado multi-agente de **control de contexto**, **herencia (`handoff`)**, **modo Solo / Orquestador** y **gestión de workers con `herdr`** para **Antigravity (`agy`)**, **Claude Code** y **Codex**, construido sobre un único **Servidor MCP Local (Stdio)** en Node.js + TypeScript.
+
+---
+
+## Arquitectura
+
+```text
+Antigravity (Plugin) ──┐
+Claude Code (.mcp.json)┼──▶ MCP Stdio Local (dist/index.js)
+Codex (config.toml)  ──┘       ├── Telemetría: ~/.context-clean/telemetry/*.json + Codex SQLite
+                               ├── Config:     ~/.context-clean/config.json (+ .agents/context-clean.json)
+                               ├── Workers:    herdr CLI + ~/.context-clean/workers.json
+                               └── Handoff:    .agents/handoff/handoff-*.md + LATEST.md
+```
+
+### Herramientas MCP expuestas
+| Herramienta | Propósito |
+| :--- | :--- |
+| `get_context_status` | Lee el `statusline` de la sesión actual (o SQLite en Codex) y compara `%` usado vs límite por rol (`orchestrator`/`solo` vs `worker`). |
+| `get_config` / `update_config` | Lee o actualiza umbrales (`maxContextPercent`), modelos y `handoffDir` de forma global o por proyecto. |
+| `herdr_spawn` | Divide un pane en `herdr` e inicia un worker con `worker.model` y `worker.kind`, inyectando `CONTEXT_CLEAN_ROLE=worker`. |
+| `herdr_status` | Lista panes, agentes vivos en `herdr` y workers rastreados. |
+| `herdr_stop` | Cierra limpiamente un worker por nombre o `paneId`. |
+| `herdr_cleanup` | Detecta y cierra terminales huérfanas, colgadas o terminadas (`done`/`unknown`) con soporte `dryRun`. |
+| `create_handoff` / `read_handoff` | Genera y lee los `.md` de herencia en `.agents/handoff/` con puntero `LATEST.md`. |
+
+---
+
+## Configuración por defecto (`config.default.json`)
+
+```json
+{
+  "orchestrator": {
+    "maxContextPercent": 50,
+    "model": "claude-opus-4-5"
+  },
+  "worker": {
+    "maxContextPercent": 25,
+    "kind": "opencode",
+    "model": "opencode-go/deepseek-v4.1-flash#max",
+    "modelFlag": "-m"
+  },
+  "handoffDir": ".agents/handoff/",
+  "telemetryDir": "~/.context-clean/telemetry/"
+}
+```
+
+- **Modo Solo:** aplica `orchestrator.maxContextPercent` (50%), higiene de terminales y `create_handoff` al llegar al umbral sin forzar workers.
+- **Modo Orquestador:** delega subtareas exclusivamente con `herdr_spawn` usando `worker.model` y vigila que ni el orquestador (50%) ni los workers (25%) superen su límite.
+
+---
+
+## Instalación rápida
+
+```bash
+npm install
+npm run build
+npm run install-global
+```
+
+`npm run install-global` (`scripts/install.mjs`) realiza backups con timestamp antes de modificar archivos y configura automáticamente:
+1. **Antigravity:** instala el plugin en `~/.gemini/config/plugins/context-clean/` (`plugin.json`, `mcp_config.json`, `rules/AGENTS.md`) y conecta `~/.gemini/antigravity-cli/statusline.js`.
+2. **Claude Code:** registra `context-clean` en `~/.claude.json`, añade las reglas en `~/.claude/CLAUDE.md` y conecta `~/.claude/statusline.js`.
+3. **Codex:** registra `[mcp_servers.context-clean]` en `~/.codex/config.toml` y añade las reglas en `~/.codex/AGENTS.md`.
+
+También puedes usar el plugin o `.mcp.json` directamente por proyecto copiando `plugins/context-clean/`, `AGENTS.md`, `CLAUDE.md` y `.mcp.json`.
+
+---
+
+## Pruebas
+
+```bash
+npm test
+```
+
+Ejecuta la suite end-to-end (`tests/run-tests.mjs`):
+- Generación de telemetría desde `statusline.js`
+- Conexión MCP stdio real (`@modelcontextprotocol/sdk`)
+- Validación de umbrales `orchestrator` vs `worker`
+- Creación y lectura de handoff en `.agents/handoff/`
+- Consultas y ciclo real `split` + `herdr_stop` contra el servidor `herdr` activo

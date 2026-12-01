@@ -1,0 +1,14 @@
+{
+  "orchestrator": {
+    "maxContextPercent": 50,
+    "model": "claude-opus-4-5"
+  },
+  "worker": {
+    "maxContextPercent": 25,
+    "kind": "opencode",
+    "model": "opencode-go/deepseek-v4.1-flash#max",
+    "modelFlag": "-m"
+  },
+  "handoffDir": ".agents/handoff/",
+  "telemetryDir": "~/.context-clean/telemetry/"
+}

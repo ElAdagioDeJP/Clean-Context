@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "context-clean": {
+      "command": "node",
+      "args": [
+        "C:/Users/nexte/Documents/Github_Cooking/Context-Clean/dist/index.js"
+      ]
+    }
+  }
+}
