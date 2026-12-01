@@ -1,6 +1,10 @@
+<p align="center">
+  <img src="assets/context-clean-banner.jpg" alt="Context-Clean — Multi-Agent Context Control & Handoff" width="100%" />
+</p>
+
 # Context-Clean
 
-[![Node.js](https://img.shields.io/badge/Node.js-24+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-26+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![MCP](https://img.shields.io/badge/MCP-Stdio%20Server-000000)](https://modelcontextprotocol.io/)
 [![Clients](https://img.shields.io/badge/Clients-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-6366f1)](#instalación-rápida)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
