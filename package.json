@@ -1,33 +1,63 @@
 {
-  "name": "clean-context",
+  "name": "clean-context-mcp",
   "version": "1.0.0",
   "packageManager": "pnpm@10.33.0",
-  "description": "Multi-agent context control, handoff inheritance, solo/orchestrator mode, and herdr worker management MCP server for Antigravity, Claude Code, and Codex.",
+  "description": "Clean-Context: multi-agent context control, handoff inheritance, solo/orchestrator mode, and herdr worker management MCP server.",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
     "clean-context-mcp": "dist/index.js"
   },
+  "files": [
+    "dist",
+    "assets/clean-context-banner.jpg",
+    "plugins",
+    "scripts/install.mjs",
+    "scripts/statusline-telemetry.cjs",
+    "config.default.json",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "mcpName": "io.github.ElAdagioDeJP/clean-context",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ElAdagioDeJP/Clean-Context.git"
+  },
+  "homepage": "https://github.com/ElAdagioDeJP/Clean-Context#readme",
+  "bugs": {
+    "url": "https://github.com/ElAdagioDeJP/Clean-Context/issues"
+  },
+  "author": "ElAdagioDeJP",
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
     "install-global": "node scripts/install.mjs",
-    "test": "pnpm run build && node tests/run-tests.mjs"
+    "test": "pnpm run build && node tests/run-tests.mjs",
+    "prepack": "tsc"
   },
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
+    "clean-context",
+    "context-management",
+    "context-window",
+    "handoff",
+    "multi-agent",
     "antigravity",
     "claude-code",
     "codex",
-    "herdr",
-    "context-management",
-    "handoff",
-    "multi-agent"
+    "opencode",
+    "herdr"
   ],
   "license": "MIT",
   "engines": {
     "node": ">=22.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
