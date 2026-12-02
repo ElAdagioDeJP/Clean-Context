@@ -8,6 +8,7 @@ Estas reglas aplican **siempre** a todo agente en **Antigravity, Claude Code y C
 
 ## 2. Control Continuo de Contexto
 - Llama a `get_context_status` al iniciar tareas complejas, antes de delegar subtareas y después de bloques grandes de edición o pruebas.
+- En **OpenCode** el `%` es real y en vivo: `get_context_status` consulta la API local de OpenCode (`~/.local/state/opencode/service.json`) en lugar de esperar un archivo de statusline. No hace falta ningún hook.
 - Respeta estrictamente el límite según tu rol:
   - **Modo Solo / Orquestador:** máximo `50%` por defecto (`orchestrator.maxContextPercent`).
   - **Worker:** máximo `25%` por defecto (`worker.maxContextPercent`).

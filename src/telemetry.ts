@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { ContextCleanConfig, expandHome } from "./config.js";
+import { readOpencodeLive } from "./opencode.js";
 
 export type AgentRole = "orchestrator" | "solo" | "worker";
 export type ClientKind = "antigravity" | "claude" | "codex" | "opencode" | "unknown";
@@ -180,11 +181,18 @@ function readCodexFallback(): TelemetrySnapshot[] {
   }
 }
 
-export function findBestSnapshot(
+export async function findBestSnapshot(
   config: ContextCleanConfig,
   opts: { sessionId?: string; cwd?: string; client?: ClientKind }
-): TelemetrySnapshot | null {
+): Promise<TelemetrySnapshot | null> {
+  const wantsOpencode =
+    !opts.client || opts.client === "opencode" || opts.client === "unknown";
+  const live = wantsOpencode
+    ? await readOpencodeLive({ sessionId: opts.sessionId, cwd: opts.cwd })
+    : [];
+
   const all = [
+    ...live,
     ...readUnifiedTelemetry(config.telemetryDir),
     ...readAntigravityFallback(),
     ...readCodexFallback(),
@@ -218,7 +226,7 @@ export function findBestSnapshot(
   return pool.sort((a, b) => b.updatedAt - a.updatedAt)[0];
 }
 
-export function getContextStatus(
+export async function getContextStatus(
   config: ContextCleanConfig,
   opts: {
     role?: AgentRole;
@@ -226,13 +234,13 @@ export function getContextStatus(
     cwd?: string;
     client?: ClientKind;
   }
-): ContextStatusResult {
+): Promise<ContextStatusResult> {
   const envRole = process.env.CONTEXT_CLEAN_ROLE as AgentRole | undefined;
   const role: AgentRole = opts.role || envRole || "solo";
   const limitPercent =
     role === "worker" ? config.worker.maxContextPercent : config.orchestrator.maxContextPercent;
 
-  const snapshot = findBestSnapshot(config, {
+  const snapshot = await findBestSnapshot(config, {
     sessionId: opts.sessionId || process.env.CONTEXT_CLEAN_SESSION_ID,
     cwd: opts.cwd || process.cwd(),
     client: opts.client,

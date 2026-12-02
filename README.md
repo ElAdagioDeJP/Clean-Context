@@ -16,12 +16,15 @@ Sistema unificado multi-agente de **control de contexto**, **herencia (`handoff`
 ## Arquitectura
 
 ```text
-Antigravity (Plugin) ──┐
-Claude Code (.mcp.json)┼──▶ MCP Stdio Local (dist/index.js)
-Codex (config.toml)  ──┘       ├── Telemetría: ~/.context-clean/telemetry/*.json + Codex SQLite
-                               ├── Config:     ~/.context-clean/config.json (+ .agents/context-clean.json)
-                               ├── Workers:    herdr CLI + ~/.context-clean/workers.json
-                               └── Handoff:    .agents/handoff/handoff-*.md + LATEST.md
+Antigravity (Plugin)  ──┐
+Claude Code           ──┤
+Codex (config.toml)   ──┼──▶ MCP Stdio Local (dist/index.js)
+OpenCode              ──┘       ├── Telemetría: ~/.context-clean/telemetry/*.json
+                                ├── OpenCode:   API local en vivo (~/.local/state/opencode/service.json)
+                                ├── Codex:      SQLite (~/.codex/state_5.sqlite)
+                                ├── Config:     ~/.context-clean/config.json (+ .agents/context-clean.json)
+                                ├── Workers:    herdr CLI + ~/.context-clean/workers.json
+                                └── Handoff:    .agents/handoff/handoff-*.md + LATEST.md
 ```
 
 ### Herramientas MCP expuestas
@@ -63,25 +66,53 @@ Codex (config.toml)  ──┘       ├── Telemetría: ~/.context-clean/tel
 
 ## Instalación rápida
 
+Requiere pnpm 10+ (`corepack enable pnpm` si no lo tienes).
+
 ```bash
-npm install
-npm run build
-npm run install-global
+pnpm install
+pnpm run build
+pnpm run install-global
 ```
 
-`npm run install-global` (`scripts/install.mjs`) realiza backups con timestamp antes de modificar archivos y configura automáticamente:
+`pnpm run install-global` (`scripts/install.mjs`) realiza backups con timestamp antes de modificar archivos y configura automáticamente:
 1. **Antigravity:** instala el plugin en `~/.gemini/config/plugins/context-clean/` (`plugin.json`, `mcp_config.json`, `rules/AGENTS.md`) y conecta `~/.gemini/antigravity-cli/statusline.js`.
 2. **Claude Code:** registra `context-clean` en `~/.claude.json`, añade las reglas en `~/.claude/CLAUDE.md` y conecta `~/.claude/statusline.js`.
 3. **Codex:** registra `[mcp_servers.context-clean]` en `~/.codex/config.toml` y añade las reglas en `~/.codex/AGENTS.md`.
 
 También puedes usar el plugin o `.mcp.json` directamente por proyecto copiando `plugins/context-clean/`, `AGENTS.md`, `CLAUDE.md` y `.mcp.json`.
 
+### OpenCode (bridge en vivo)
+
+`install-global` no configura OpenCode, porque su MCP vive en `~/.config/opencode/opencode.jsonc` y no hay statusline. Dos pasos manuales:
+
+```jsonc
+// ~/.config/opencode/opencode.jsonc
+"mcp": {
+  "servers": {
+    "context-clean": {
+      "type": "local",
+      "command": ["node", "<repo>/dist/index.js"],
+      "protocol": "legacy"
+    }
+  }
+}
+```
+
+Y la telemetría: OpenCode no escribe un archivo de statusline, pero `src/opencode.ts` lee su API local en vivo. `get_context_status` descubre el servicio en `~/.local/state/opencode/service.json` (url + password), resuelve la sesión por `cwd` y calcula el mismo número que muestra la TUI:
+
+```text
+contexto usado = tokens.input + tokens.cache.read   (último mensaje assistant cerrado)
+           %   = usado / model.limit.context * 100
+```
+
+Verificado contra la barra de OpenCode: `182.7K (18%)` → `182.7K / 1,000,000`. Si OpenCode no está corriendo o no hay sesión para ese `cwd`, cae a las fuentes por archivo (Antigravity, Codex) como siempre.
+
 ---
 
 ## Pruebas
 
 ```bash
-npm test
+pnpm test
 ```
 
 Ejecuta la suite end-to-end (`tests/run-tests.mjs`):

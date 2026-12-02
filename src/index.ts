@@ -34,7 +34,7 @@ server.tool(
   },
   async (args) => {
     const { config } = loadConfig(args.cwd);
-    const status = getContextStatus(config, args);
+    const status = await getContextStatus(config, args);
     return jsonResult(status);
   }
 );
