@@ -1,0 +1,22 @@
+{
+  "name": "clean-context",
+  "description": "Context budget control, handoff inheritance, forced subagent at the limit, and herdr workers for multi-agent coding.",
+  "version": "1.2.0",
+  "author": {
+    "name": "ElAdagioDeJP",
+    "url": "https://github.com/ElAdagioDeJP"
+  },
+  "homepage": "https://github.com/ElAdagioDeJP/Clean-Context",
+  "repository": "https://github.com/ElAdagioDeJP/Clean-Context",
+  "icon": "./.claude-plugin/icon.png",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "context",
+    "handoff",
+    "multi-agent",
+    "claude-code",
+    "codex",
+    "opencode"
+  ]
+}

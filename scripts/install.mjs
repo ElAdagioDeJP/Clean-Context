@@ -8,9 +8,16 @@ const repoRoot = path.resolve(__dirname, "..");
 const home = os.homedir();
 
 const distEntry = path.join(repoRoot, "dist", "index.js").replace(/\\/g, "/");
-const telemetryHelper = path
+const telemetryHelperSource = path
   .join(repoRoot, "scripts", "statusline-telemetry.cjs")
   .replace(/\\/g, "/");
+const telemetryHelper = path
+  .join(home, ".clean-context", "statusline-telemetry.cjs")
+  .replace(/\\/g, "/");
+
+const localMode = process.env.CLEAN_CONTEXT_INSTALL_LOCAL === "1";
+const mcpCommand = localMode ? "node" : "npx";
+const mcpArgs = localMode ? [distEntry] : ["-y", "clean-context-mcp@latest"];
 
 function backupFile(filePath) {
   if (!fs.existsSync(filePath)) return null;
@@ -73,11 +80,13 @@ function patchStatusline(filePath, clientName) {
 }
 
 function installGlobalConfig() {
-  const cfgPath = path.join(home, ".clean-context", "config.json");
-  if (fs.existsSync(cfgPath)) return { path: cfgPath, status: "exists" };
-  fs.mkdirSync(path.dirname(cfgPath), { recursive: true });
+  const dir = path.join(home, ".clean-context");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.copyFileSync(telemetryHelperSource, telemetryHelper);
+  const cfgPath = path.join(dir, "config.json");
+  if (fs.existsSync(cfgPath)) return { path: cfgPath, status: "exists", telemetryHelper };
   fs.copyFileSync(path.join(repoRoot, "config.default.json"), cfgPath);
-  return { path: cfgPath, status: "created" };
+  return { path: cfgPath, status: "created", telemetryHelper };
 }
 
 function installAntigravityPlugin() {
@@ -94,8 +103,8 @@ function installAntigravityPlugin() {
   const mcpCfg = {
     mcpServers: {
       "clean-context": {
-        command: "node",
-        args: [distEntry],
+        command: mcpCommand,
+        args: mcpArgs,
       },
     },
   };
@@ -114,8 +123,8 @@ function installClaudeGlobal(rulesText) {
     const data = JSON.parse(fs.readFileSync(claudeJsonPath, "utf8").replace(/^\uFEFF/, ""));
     data.mcpServers = data.mcpServers || {};
     data.mcpServers["clean-context"] = {
-      command: "node",
-      args: [distEntry],
+      command: mcpCommand,
+      args: mcpArgs,
     };
     fs.writeFileSync(claudeJsonPath, JSON.stringify(data, null, 2) + "\n", "utf8");
   }
@@ -135,8 +144,8 @@ function installCodexGlobal(rulesText) {
   const codexTomlPath = path.join(home, ".codex", "config.toml");
   const tomlBlock = [
     "[mcp_servers.clean-context]",
-    `command = "node"`,
-    `args = ["${distEntry}"]`,
+    `command = ${JSON.stringify(mcpCommand)}`,
+    `args = [${mcpArgs.map((arg) => JSON.stringify(arg)).join(", ")}]`,
   ].join("\n");
 
   const tomlStatus = upsertMarkedBlock(
@@ -157,6 +166,41 @@ function installCodexGlobal(rulesText) {
   return { codexTomlPath, tomlStatus, codexAgentsPath, mdStatus };
 }
 
+function installOpencode() {
+  let configPath = path.join(home, ".config", "opencode", "opencode.jsonc");
+  if (!fs.existsSync(configPath)) {
+    configPath = path.join(home, ".config", "opencode", "opencode.json");
+  }
+  if (!fs.existsSync(configPath)) {
+    return "skipped (not found)";
+  }
+
+  const src = fs.readFileSync(configPath, "utf8");
+  if (src.includes('"clean-context"')) {
+    return "exists";
+  }
+
+  const marker = /("mcp"\s*:\s*\{\s*"servers"\s*:\s*\{)/;
+  if (!marker.test(src)) {
+    return "skipped (no mcp.servers)";
+  }
+
+  const commandArray = [mcpCommand, ...mcpArgs]
+    .map((value) => JSON.stringify(value))
+    .join(", ");
+  const block = [
+    '"clean-context": {',
+    '  "type": "local",',
+    `  "command": [${commandArray}],`,
+    '  "protocol": "legacy"',
+    "},",
+  ].join("\n");
+  const next = src.replace(marker, `$1\n      ${block.replace(/\n/g, "\n      ")}`);
+  backupFile(configPath);
+  fs.writeFileSync(configPath, next, "utf8");
+  return "configured";
+}
+
 const rulesText = fs.readFileSync(path.join(repoRoot, "AGENTS.md"), "utf8");
 
 const report = {
@@ -174,6 +218,7 @@ const report = {
   antigravityPlugin: installAntigravityPlugin(),
   claudeGlobal: installClaudeGlobal(rulesText),
   codexGlobal: installCodexGlobal(rulesText),
+  opencode: installOpencode(),
 };
 
 console.log(JSON.stringify(report, null, 2));

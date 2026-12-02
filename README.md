@@ -68,26 +68,35 @@ Si `get_context_status` devuelve `status: "limit_reached"` y `mustSpawnWorker: t
 
 ---
 
-## Instalar desde npm
+## Instalar
 
 ```bash
-npx -y clean-context-mcp
+npx clean-context-mcp@latest install
 ```
 
-Configuración típica de cliente:
+Un solo comando configura **Antigravity, Claude Code, Codex y OpenCode**: MCP, reglas, statusline y telemetría. No hace falta clonar ni compilar.
+
+En **Claude Code** también puedes instalarlo como plugin:
+
+```text
+/plugin marketplace add ElAdagioDeJP/Clean-Context
+/plugin install clean-context@eladagiodejp
+```
+
+O conectar solo el MCP en cualquier cliente:
 
 ```json
 {
   "mcpServers": {
     "clean-context": {
       "command": "npx",
-      "args": ["-y", "clean-context-mcp"]
+      "args": ["-y", "clean-context-mcp@latest"]
     }
   }
 }
 ```
 
-Publicado en el MCP Registry oficial como `io.github.ElAdagioDeJP/clean-context`.
+Publicado en npm como `clean-context-mcp` y en el MCP Registry oficial como `io.github.ElAdagioDeJP/clean-context`.
 
 ## Instalación rápida (desarrollo)
 
@@ -103,12 +112,13 @@ pnpm run install-global
 1. **Antigravity:** instala el plugin en `~/.gemini/config/plugins/clean-context/` (`plugin.json`, `mcp_config.json`, `rules/AGENTS.md`) y conecta `~/.gemini/antigravity-cli/statusline.js`.
 2. **Claude Code:** registra `clean-context` en `~/.claude.json`, añade las reglas en `~/.claude/CLAUDE.md` y conecta `~/.claude/statusline.js`.
 3. **Codex:** registra `[mcp_servers.clean-context]` en `~/.codex/config.toml` y añade las reglas en `~/.codex/AGENTS.md`.
+4. **OpenCode:** registra `clean-context` en `~/.config/opencode/opencode.jsonc`.
 
 También puedes usar el plugin o `.mcp.json` directamente por proyecto copiando `plugins/clean-context/`, `AGENTS.md`, `CLAUDE.md` y `.mcp.json`.
 
 ### OpenCode (bridge en vivo)
 
-`install-global` no configura OpenCode, porque su MCP vive en `~/.config/opencode/opencode.jsonc` y no hay statusline. Dos pasos manuales:
+`install`/`install-global` configura OpenCode automáticamente. Si prefieres hacerlo a mano:
 
 ```jsonc
 // ~/.config/opencode/opencode.jsonc
@@ -116,7 +126,7 @@ También puedes usar el plugin o `.mcp.json` directamente por proyecto copiando 
   "servers": {
     "clean-context": {
       "type": "local",
-      "command": ["node", "<repo>/dist/index.js"],
+      "command": ["npx", "-y", "clean-context-mcp@latest"],
       "protocol": "legacy"
     }
   }

@@ -1,0 +1,15 @@
+{
+  "name": "eladagiodejp",
+  "description": "Clean-Context: context control, handoff, and workers for multi-agent coding.",
+  "owner": {
+    "name": "ElAdagioDeJP",
+    "url": "https://github.com/ElAdagioDeJP"
+  },
+  "plugins": [
+    {
+      "name": "clean-context",
+      "source": "./",
+      "description": "Context budget control, handoff inheritance, forced subagent at the limit, and herdr workers for Antigravity, Claude Code, Codex and OpenCode."
+    }
+  ]
+}

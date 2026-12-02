@@ -7,10 +7,43 @@ import { createHandoff, readHandoff } from "./handoff.js";
 import { herdrCleanup, herdrSpawn, herdrStatus, herdrStop } from "./herdr.js";
 import { getContextStatus } from "./telemetry.js";
 
-const server = new McpServer({
-  name: "clean-context",
-  version: "1.0.0",
-});
+const command = process.argv[2];
+
+if (command === "install" || command === "setup") {
+  await import("../scripts/install.mjs");
+  process.exit(0);
+}
+
+if (command === "help" || command === "--help" || command === "-h") {
+  console.log(
+    [
+      "Clean-Context MCP",
+      "",
+      "Usage:",
+      "  npx clean-context-mcp install   Configure Antigravity, Claude Code, Codex and OpenCode",
+      "  npx clean-context-mcp           Run the MCP stdio server",
+      "",
+      "Docs: https://github.com/ElAdagioDeJP/Clean-Context",
+    ].join("\n")
+  );
+  process.exit(0);
+}
+
+const server = new McpServer(
+  {
+    name: "clean-context",
+    version: "1.2.0",
+  },
+  {
+    instructions: [
+      "Clean-Context controls the context budget of the session.",
+      "Call get_context_status at task start, before delegating, and after large edits or tests.",
+      "If status is warning: finish the current atomic step and prepare a handoff.",
+      "If status is limit_reached and mustSpawnWorker is true (solo/orchestrator): you MUST call herdr_spawn with worker.model and a prompt containing the exact next step, then call create_handoff and stop starting new work. Do not skip the subagent.",
+      "If you are a worker at the limit: stop, summarize, and exit cleanly.",
+    ].join(" "),
+  }
+);
 
 function jsonResult(data: unknown) {
   return {

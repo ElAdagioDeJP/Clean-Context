@@ -1,6 +1,6 @@
 {
   "name": "clean-context-mcp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "packageManager": "pnpm@10.33.0",
   "description": "Clean-Context: multi-agent context control, handoff inheritance, solo/orchestrator mode, and herdr worker management MCP server.",
   "type": "module",
@@ -10,6 +10,9 @@
   },
   "files": [
     "dist",
+    ".claude-plugin",
+    ".mcp.json",
+    "skills",
     "assets/clean-context-banner.jpg",
     "plugins",
     "scripts/install.mjs",

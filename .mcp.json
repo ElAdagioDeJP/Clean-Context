@@ -1,10 +1,8 @@
 {
   "mcpServers": {
     "clean-context": {
-      "command": "node",
-      "args": [
-        "C:/Users/juanr/Documents/Github/Clean-Context/dist/index.js"
-      ]
+      "command": "npx",
+      "args": ["-y", "clean-context-mcp@latest"]
     }
   }
 }
