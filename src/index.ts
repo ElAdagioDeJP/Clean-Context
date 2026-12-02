@@ -8,7 +8,7 @@ import { herdrCleanup, herdrSpawn, herdrStatus, herdrStop } from "./herdr.js";
 import { getContextStatus } from "./telemetry.js";
 
 const server = new McpServer({
-  name: "context-clean",
+  name: "clean-context",
   version: "1.0.0",
 });
 
@@ -41,7 +41,7 @@ server.tool(
 
 server.tool(
   "get_config",
-  "Returns the active Context-Clean configuration (merged global + optional project override) and config file paths.",
+  "Returns the active Clean-Context configuration (merged global + optional project override) and config file paths.",
   {
     cwd: z.string().optional(),
   },
@@ -53,7 +53,7 @@ server.tool(
 
 server.tool(
   "update_config",
-  "Updates Context-Clean configuration (maxContextPercent, models, handoffDir) globally or for the current project.",
+  "Updates Clean-Context configuration (maxContextPercent, models, handoffDir) globally or for the current project.",
   {
     scope: z.enum(["global", "project"]).default("global"),
     cwd: z.string().optional(),
@@ -108,7 +108,7 @@ server.tool(
 
 server.tool(
   "herdr_spawn",
-  "Spawns a worker in a split Herdr pane using the configured worker.model and worker.kind, injecting CONTEXT_CLEAN_ROLE=worker.",
+  "Spawns a worker in a split Herdr pane using the configured worker.model and worker.kind, injecting CLEAN_CONTEXT_ROLE=worker.",
   {
     name: z.string().regex(/^[a-z][a-z0-9_-]{0,31}$/),
     cwd: z.string().optional(),
@@ -129,7 +129,7 @@ server.tool(
 
 server.tool(
   "herdr_status",
-  "Lists live Herdr panes, agents, and tracked Context-Clean workers.",
+  "Lists live Herdr panes, agents, and tracked Clean-Context workers.",
   {
     name: z.string().optional(),
     workspaceId: z.string().optional(),
@@ -208,6 +208,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("context-clean MCP fatal error:", err);
+  console.error("clean-context MCP fatal error:", err);
   process.exit(1);
 });

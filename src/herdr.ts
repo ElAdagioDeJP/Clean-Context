@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-import { ContextCleanConfig, getContextCleanHome } from "./config.js";
+import { CleanContextConfig, getCleanContextHome } from "./config.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -38,7 +38,7 @@ export interface TrackedWorker {
 }
 
 function getWorkersFilePath(): string {
-  return path.join(getContextCleanHome(), "workers.json");
+  return path.join(getCleanContextHome(), "workers.json");
 }
 
 export function loadTrackedWorkers(): TrackedWorker[] {
@@ -100,7 +100,7 @@ function modelArgsForKind(kind: string, model: string, configuredFlag: string): 
 }
 
 export async function herdrSpawn(
-  config: ContextCleanConfig,
+  config: CleanContextConfig,
   opts: {
     name: string;
     cwd?: string;
@@ -136,9 +136,9 @@ export async function herdrSpawn(
     resolvedCwd,
     "--no-focus",
     "--env",
-    "CONTEXT_CLEAN_ROLE=worker",
+    "CLEAN_CONTEXT_ROLE=worker",
     "--env",
-    `CONTEXT_CLEAN_WORKER_NAME=${opts.name}`,
+    `CLEAN_CONTEXT_WORKER_NAME=${opts.name}`,
   ];
 
   const splitRes = await runHerdr(splitArgs);

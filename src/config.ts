@@ -14,14 +14,14 @@ export interface WorkerConfig {
   modelFlag: string;
 }
 
-export interface ContextCleanConfig {
+export interface CleanContextConfig {
   orchestrator: OrchestratorConfig;
   worker: WorkerConfig;
   handoffDir: string;
   telemetryDir: string;
 }
 
-export const DEFAULT_CONFIG: ContextCleanConfig = {
+export const DEFAULT_CONFIG: CleanContextConfig = {
   orchestrator: {
     maxContextPercent: 50,
     model: "claude-opus-4-5",
@@ -33,7 +33,7 @@ export const DEFAULT_CONFIG: ContextCleanConfig = {
     modelFlag: "-m",
   },
   handoffDir: ".agents/handoff/",
-  telemetryDir: "~/.context-clean/telemetry/",
+  telemetryDir: "~/.clean-context/telemetry/",
 };
 
 export function expandHome(inputPath: string): string {
@@ -44,16 +44,16 @@ export function expandHome(inputPath: string): string {
   return inputPath;
 }
 
-export function getContextCleanHome(): string {
-  return process.env.CONTEXT_CLEAN_HOME || path.join(os.homedir(), ".context-clean");
+export function getCleanContextHome(): string {
+  return process.env.CLEAN_CONTEXT_HOME || path.join(os.homedir(), ".clean-context");
 }
 
 export function getGlobalConfigPath(): string {
-  return process.env.CONTEXT_CLEAN_CONFIG || path.join(getContextCleanHome(), "config.json");
+  return process.env.CLEAN_CONTEXT_CONFIG || path.join(getCleanContextHome(), "config.json");
 }
 
 export function getProjectConfigPath(cwd: string): string {
-  return path.join(cwd, ".agents", "context-clean.json");
+  return path.join(cwd, ".agents", "clean-context.json");
 }
 
 function readJsonSafe<T>(filePath: string): Partial<T> | null {
@@ -66,9 +66,9 @@ function readJsonSafe<T>(filePath: string): Partial<T> | null {
 }
 
 function mergeConfig(
-  base: ContextCleanConfig,
-  override?: Partial<ContextCleanConfig> | null
-): ContextCleanConfig {
+  base: CleanContextConfig,
+  override?: Partial<CleanContextConfig> | null
+): CleanContextConfig {
   if (!override) return structuredClone(base);
   return {
     orchestrator: {
@@ -84,9 +84,9 @@ function mergeConfig(
   };
 }
 
-export function ensureGlobalConfig(): ContextCleanConfig {
+export function ensureGlobalConfig(): CleanContextConfig {
   const globalPath = getGlobalConfigPath();
-  const existing = readJsonSafe<ContextCleanConfig>(globalPath);
+  const existing = readJsonSafe<CleanContextConfig>(globalPath);
   if (existing) {
     return mergeConfig(DEFAULT_CONFIG, existing);
   }
@@ -96,7 +96,7 @@ export function ensureGlobalConfig(): ContextCleanConfig {
 }
 
 export function loadConfig(cwd?: string): {
-  config: ContextCleanConfig;
+  config: CleanContextConfig;
   globalPath: string;
   projectPath: string | null;
   hasProjectOverride: boolean;
@@ -105,7 +105,7 @@ export function loadConfig(cwd?: string): {
   const base = ensureGlobalConfig();
   const resolvedCwd = cwd ? path.resolve(cwd) : process.cwd();
   const projectPath = getProjectConfigPath(resolvedCwd);
-  const projectOverride = readJsonSafe<ContextCleanConfig>(projectPath);
+  const projectOverride = readJsonSafe<CleanContextConfig>(projectPath);
 
   return {
     config: mergeConfig(base, projectOverride),
@@ -126,18 +126,18 @@ export function updateConfig(
   patch: ConfigPatch,
   scope: "global" | "project" = "global",
   cwd?: string
-): { config: ContextCleanConfig; savedTo: string } {
+): { config: CleanContextConfig; savedTo: string } {
   const targetPath =
     scope === "project"
       ? getProjectConfigPath(cwd ? path.resolve(cwd) : process.cwd())
       : getGlobalConfigPath();
 
-  const currentFile = readJsonSafe<ContextCleanConfig>(targetPath);
-  const base = scope === "global" ? ensureGlobalConfig() : ({} as Partial<ContextCleanConfig>);
+  const currentFile = readJsonSafe<CleanContextConfig>(targetPath);
+  const base = scope === "global" ? ensureGlobalConfig() : ({} as Partial<CleanContextConfig>);
 
   const nextToSave: ConfigPatch =
     scope === "global"
-      ? mergeConfig(base as ContextCleanConfig, {
+      ? mergeConfig(base as CleanContextConfig, {
           ...currentFile,
           ...patch,
           orchestrator: {

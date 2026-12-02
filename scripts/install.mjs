@@ -46,12 +46,12 @@ function patchStatusline(filePath, clientName) {
     return `skipped (not found: ${filePath})`;
   }
   const src = fs.readFileSync(filePath, "utf8");
-  const marker = "// context-clean-telemetry";
+  const marker = "// clean-context-telemetry";
   const hookLine = `${marker}\ntry { require(${JSON.stringify(telemetryHelper)}).writeTelemetry(${JSON.stringify(clientName)}, d); } catch {}`;
 
   if (src.includes(marker)) {
     const next = src.replace(
-      /\/\/ context-clean-telemetry\r?\ntry \{ require\([^\n]+\)\.writeTelemetry\([^\n]+\); \} catch \{\}/,
+      /\/\/ clean-context-telemetry\r?\ntry \{ require\([^\n]+\)\.writeTelemetry\([^\n]+\); \} catch \{\}/,
       hookLine
     );
     if (next !== src) {
@@ -73,7 +73,7 @@ function patchStatusline(filePath, clientName) {
 }
 
 function installGlobalConfig() {
-  const cfgPath = path.join(home, ".context-clean", "config.json");
+  const cfgPath = path.join(home, ".clean-context", "config.json");
   if (fs.existsSync(cfgPath)) return { path: cfgPath, status: "exists" };
   fs.mkdirSync(path.dirname(cfgPath), { recursive: true });
   fs.copyFileSync(path.join(repoRoot, "config.default.json"), cfgPath);
@@ -81,19 +81,19 @@ function installGlobalConfig() {
 }
 
 function installAntigravityPlugin() {
-  const targetDir = path.join(home, ".gemini", "config", "plugins", "context-clean");
+  const targetDir = path.join(home, ".gemini", "config", "plugins", "clean-context");
   fs.mkdirSync(path.join(targetDir, "rules"), { recursive: true });
   fs.copyFileSync(
-    path.join(repoRoot, "plugins", "context-clean", "plugin.json"),
+    path.join(repoRoot, "plugins", "clean-context", "plugin.json"),
     path.join(targetDir, "plugin.json")
   );
   fs.copyFileSync(
-    path.join(repoRoot, "plugins", "context-clean", "rules", "AGENTS.md"),
+    path.join(repoRoot, "plugins", "clean-context", "rules", "AGENTS.md"),
     path.join(targetDir, "rules", "AGENTS.md")
   );
   const mcpCfg = {
     mcpServers: {
-      "context-clean": {
+      "clean-context": {
         command: "node",
         args: [distEntry],
       },
@@ -113,7 +113,7 @@ function installClaudeGlobal(rulesText) {
     backupFile(claudeJsonPath);
     const data = JSON.parse(fs.readFileSync(claudeJsonPath, "utf8").replace(/^\uFEFF/, ""));
     data.mcpServers = data.mcpServers || {};
-    data.mcpServers["context-clean"] = {
+    data.mcpServers["clean-context"] = {
       command: "node",
       args: [distEntry],
     };
@@ -123,8 +123,8 @@ function installClaudeGlobal(rulesText) {
   const claudeMdPath = path.join(home, ".claude", "CLAUDE.md");
   const mdStatus = upsertMarkedBlock(
     claudeMdPath,
-    "<!-- context-clean:start -->",
-    "<!-- context-clean:end -->",
+    "<!-- clean-context:start -->",
+    "<!-- clean-context:end -->",
     rulesText
   );
 
@@ -134,23 +134,23 @@ function installClaudeGlobal(rulesText) {
 function installCodexGlobal(rulesText) {
   const codexTomlPath = path.join(home, ".codex", "config.toml");
   const tomlBlock = [
-    "[mcp_servers.context-clean]",
+    "[mcp_servers.clean-context]",
     `command = "node"`,
     `args = ["${distEntry}"]`,
   ].join("\n");
 
   const tomlStatus = upsertMarkedBlock(
     codexTomlPath,
-    "# context-clean:start",
-    "# context-clean:end",
+    "# clean-context:start",
+    "# clean-context:end",
     tomlBlock
   );
 
   const codexAgentsPath = path.join(home, ".codex", "AGENTS.md");
   const mdStatus = upsertMarkedBlock(
     codexAgentsPath,
-    "<!-- context-clean:start -->",
-    "<!-- context-clean:end -->",
+    "<!-- clean-context:start -->",
+    "<!-- clean-context:end -->",
     rulesText
   );
 

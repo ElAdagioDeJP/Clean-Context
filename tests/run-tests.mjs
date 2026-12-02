@@ -17,7 +17,7 @@ function parseToolJson(res) {
 }
 
 async function main() {
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "context-clean-test-"));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "clean-context-test-"));
   const tmpHome = path.join(tmpRoot, "cc-home");
   const tmpTelemetry = path.join(tmpHome, "telemetry");
   const tmpConfig = path.join(tmpHome, "config.json");
@@ -52,7 +52,7 @@ async function main() {
   if (fs.existsSync(agyStatusline)) {
     const rendered = execFileSync("node", [agyStatusline], {
       input: sampleInput,
-      env: { ...process.env, CONTEXT_CLEAN_TELEMETRY_DIR: tmpTelemetry },
+      env: { ...process.env, CLEAN_CONTEXT_TELEMETRY_DIR: tmpTelemetry },
       encoding: "utf8",
       windowsHide: true,
     });
@@ -80,14 +80,14 @@ async function main() {
     args: [distEntry],
     env: {
       ...process.env,
-      CONTEXT_CLEAN_HOME: tmpHome,
-      CONTEXT_CLEAN_CONFIG: tmpConfig,
-      CONTEXT_CLEAN_TELEMETRY_DIR: tmpTelemetry,
+      CLEAN_CONTEXT_HOME: tmpHome,
+      CLEAN_CONTEXT_CONFIG: tmpConfig,
+      CLEAN_CONTEXT_TELEMETRY_DIR: tmpTelemetry,
     },
   });
 
   const client = new Client(
-    { name: "context-clean-test-client", version: "1.0.0" },
+    { name: "clean-context-test-client", version: "1.0.0" },
     { capabilities: {} }
   );
   await client.connect(transport);
@@ -172,12 +172,12 @@ async function main() {
         cwd: repoRoot,
         role: "orchestrator",
         contextUsedPercent: 48.2,
-        summary: "Ejemplo de handoff generado durante la suite de pruebas de Context-Clean.",
+        summary: "Ejemplo de handoff generado durante la suite de pruebas de Clean-Context.",
         decisions: [
           "Servidor MCP stdio en Node 24 + TypeScript",
-          "Telemetría unificada en ~/.context-clean/telemetry/",
+          "Telemetría unificada en ~/.clean-context/telemetry/",
         ],
-        filesTouched: ["src/index.ts", "src/herdr.ts", "plugins/context-clean/plugin.json"],
+        filesTouched: ["src/index.ts", "src/herdr.ts", "plugins/clean-context/plugin.json"],
         activeWorkers: [],
         nextStep: "Revisar el handoff y continuar con la siguiente tarea.",
       },
@@ -193,7 +193,7 @@ async function main() {
     })
   );
   assert.equal(readBack.found, true);
-  assert.ok(readBack.content.includes("Context-Clean Handoff"));
+  assert.ok(readBack.content.includes("Clean-Context Handoff"));
   console.log("   OK: handoff written & read back:", path.basename(created.filePath));
 
   console.log("6. Testing live herdr_status, herdr_cleanup (dryRun), and real pane split+close...");
@@ -211,9 +211,9 @@ async function main() {
   );
   assert.equal(hClean.ok, true);
 
-  // Real non-intrusive pane split + close test against Context-Clean pane (or first pane)
+  // Real non-intrusive pane split + close test against Clean-Context pane (or first pane)
   const targetPane =
-    hStatus.agents.find((a) => a.cwd && a.cwd.toLowerCase().includes("context-clean"))?.pane_id ||
+    hStatus.agents.find((a) => a.cwd && a.cwd.toLowerCase().includes("clean-context"))?.pane_id ||
     hStatus.agents[0]?.pane_id;
   if (targetPane) {
     const splitRaw = execFileSync(

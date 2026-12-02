@@ -10,5 +10,5 @@
     "modelFlag": "-m"
   },
   "handoffDir": ".agents/handoff/",
-  "telemetryDir": "~/.context-clean/telemetry/"
+  "telemetryDir": "~/.clean-context/telemetry/"
 }

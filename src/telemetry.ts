@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { ContextCleanConfig, expandHome } from "./config.js";
+import { CleanContextConfig, expandHome } from "./config.js";
 import { readOpencodeLive } from "./opencode.js";
 
 export type AgentRole = "orchestrator" | "solo" | "worker";
@@ -48,7 +48,7 @@ function readJsonFile(filePath: string): Record<string, unknown> | null {
 }
 
 function readUnifiedTelemetry(telemetryDir: string): TelemetrySnapshot[] {
-  const dir = process.env.CONTEXT_CLEAN_TELEMETRY_DIR || expandHome(telemetryDir);
+  const dir = process.env.CLEAN_CONTEXT_TELEMETRY_DIR || expandHome(telemetryDir);
   if (!fs.existsSync(dir)) return [];
 
   const snapshots: TelemetrySnapshot[] = [];
@@ -182,7 +182,7 @@ function readCodexFallback(): TelemetrySnapshot[] {
 }
 
 export async function findBestSnapshot(
-  config: ContextCleanConfig,
+  config: CleanContextConfig,
   opts: { sessionId?: string; cwd?: string; client?: ClientKind }
 ): Promise<TelemetrySnapshot | null> {
   const wantsOpencode =
@@ -227,7 +227,7 @@ export async function findBestSnapshot(
 }
 
 export async function getContextStatus(
-  config: ContextCleanConfig,
+  config: CleanContextConfig,
   opts: {
     role?: AgentRole;
     sessionId?: string;
@@ -235,13 +235,13 @@ export async function getContextStatus(
     client?: ClientKind;
   }
 ): Promise<ContextStatusResult> {
-  const envRole = process.env.CONTEXT_CLEAN_ROLE as AgentRole | undefined;
+  const envRole = process.env.CLEAN_CONTEXT_ROLE as AgentRole | undefined;
   const role: AgentRole = opts.role || envRole || "solo";
   const limitPercent =
     role === "worker" ? config.worker.maxContextPercent : config.orchestrator.maxContextPercent;
 
   const snapshot = await findBestSnapshot(config, {
-    sessionId: opts.sessionId || process.env.CONTEXT_CLEAN_SESSION_ID,
+    sessionId: opts.sessionId || process.env.CLEAN_CONTEXT_SESSION_ID,
     cwd: opts.cwd || process.cwd(),
     client: opts.client,
   });

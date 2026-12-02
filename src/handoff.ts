@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ContextCleanConfig, expandHome } from "./config.js";
+import { CleanContextConfig, expandHome } from "./config.js";
 
 export interface HandoffInput {
   summary: string;
@@ -13,7 +13,7 @@ export interface HandoffInput {
   notes?: string;
 }
 
-export function resolveHandoffDir(config: ContextCleanConfig, cwd?: string): string {
+export function resolveHandoffDir(config: CleanContextConfig, cwd?: string): string {
   const baseCwd = cwd ? path.resolve(cwd) : process.cwd();
   const expanded = expandHome(config.handoffDir);
   return path.isAbsolute(expanded) ? expanded : path.resolve(baseCwd, expanded);
@@ -28,7 +28,7 @@ function formatTimestamp(date: Date): string {
 }
 
 export function createHandoff(
-  config: ContextCleanConfig,
+  config: CleanContextConfig,
   input: HandoffInput,
   cwd?: string
 ): { filePath: string; latestPath: string; createdAt: string; content: string } {
@@ -55,13 +55,13 @@ export function createHandoff(
   const content = [
     "---",
     `created_at: ${createdAt}`,
-    `role: ${input.role || process.env.CONTEXT_CLEAN_ROLE || "solo"}`,
+    `role: ${input.role || process.env.CLEAN_CONTEXT_ROLE || "solo"}`,
     `context_used_percent: ${input.contextUsedPercent ?? "unknown"}`,
     `cwd: ${resolvedCwd}`,
     `source_file: ${fileName}`,
     "---",
     "",
-    "# Context-Clean Handoff",
+    "# Clean-Context Handoff",
     "",
     "## Summary",
     input.summary.trim(),
@@ -88,7 +88,7 @@ export function createHandoff(
 }
 
 export function readHandoff(
-  config: ContextCleanConfig,
+  config: CleanContextConfig,
   fileName?: string,
   cwd?: string
 ): {

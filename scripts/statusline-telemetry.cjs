@@ -6,8 +6,8 @@ const path = require("path");
 
 function getTelemetryDir() {
   return (
-    process.env.CONTEXT_CLEAN_TELEMETRY_DIR ||
-    path.join(os.homedir(), ".context-clean", "telemetry")
+    process.env.CLEAN_CONTEXT_TELEMETRY_DIR ||
+    path.join(os.homedir(), ".clean-context", "telemetry")
   );
 }
 

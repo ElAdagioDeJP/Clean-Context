@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/context-clean-banner.jpg" alt="Context-Clean — Multi-Agent Context Control & Handoff" width="100%" />
+  <img src="assets/clean-context-banner.jpg" alt="Clean-Context — Multi-Agent Context Control & Handoff" width="100%" />
 </p>
 
-# Context-Clean
+# Clean-Context
 
 [![Node.js](https://img.shields.io/badge/Node.js-26+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![MCP](https://img.shields.io/badge/MCP-Stdio%20Server-000000)](https://modelcontextprotocol.io/)
@@ -19,11 +19,11 @@ Sistema unificado multi-agente de **control de contexto**, **herencia (`handoff`
 Antigravity (Plugin)  ──┐
 Claude Code           ──┤
 Codex (config.toml)   ──┼──▶ MCP Stdio Local (dist/index.js)
-OpenCode              ──┘       ├── Telemetría: ~/.context-clean/telemetry/*.json
+OpenCode              ──┘       ├── Telemetría: ~/.clean-context/telemetry/*.json
                                 ├── OpenCode:   API local en vivo (~/.local/state/opencode/service.json)
                                 ├── Codex:      SQLite (~/.codex/state_5.sqlite)
-                                ├── Config:     ~/.context-clean/config.json (+ .agents/context-clean.json)
-                                ├── Workers:    herdr CLI + ~/.context-clean/workers.json
+                                ├── Config:     ~/.clean-context/config.json (+ .agents/clean-context.json)
+                                ├── Workers:    herdr CLI + ~/.clean-context/workers.json
                                 └── Handoff:    .agents/handoff/handoff-*.md + LATEST.md
 ```
 
@@ -32,7 +32,7 @@ OpenCode              ──┘       ├── Telemetría: ~/.context-clean/te
 | :--- | :--- |
 | `get_context_status` | Lee el `statusline` de la sesión actual (o SQLite en Codex) y compara `%` usado vs límite por rol (`orchestrator`/`solo` vs `worker`). |
 | `get_config` / `update_config` | Lee o actualiza umbrales (`maxContextPercent`), modelos y `handoffDir` de forma global o por proyecto. |
-| `herdr_spawn` | Divide un pane en `herdr` e inicia un worker con `worker.model` y `worker.kind`, inyectando `CONTEXT_CLEAN_ROLE=worker`. |
+| `herdr_spawn` | Divide un pane en `herdr` e inicia un worker con `worker.model` y `worker.kind`, inyectando `CLEAN_CONTEXT_ROLE=worker`. |
 | `herdr_status` | Lista panes, agentes vivos en `herdr` y workers rastreados. |
 | `herdr_stop` | Cierra limpiamente un worker por nombre o `paneId`. |
 | `herdr_cleanup` | Detecta y cierra terminales huérfanas, colgadas o terminadas (`done`/`unknown`) con soporte `dryRun`. |
@@ -55,7 +55,7 @@ OpenCode              ──┘       ├── Telemetría: ~/.context-clean/te
     "modelFlag": "-m"
   },
   "handoffDir": ".agents/handoff/",
-  "telemetryDir": "~/.context-clean/telemetry/"
+  "telemetryDir": "~/.clean-context/telemetry/"
 }
 ```
 
@@ -75,11 +75,11 @@ pnpm run install-global
 ```
 
 `pnpm run install-global` (`scripts/install.mjs`) realiza backups con timestamp antes de modificar archivos y configura automáticamente:
-1. **Antigravity:** instala el plugin en `~/.gemini/config/plugins/context-clean/` (`plugin.json`, `mcp_config.json`, `rules/AGENTS.md`) y conecta `~/.gemini/antigravity-cli/statusline.js`.
-2. **Claude Code:** registra `context-clean` en `~/.claude.json`, añade las reglas en `~/.claude/CLAUDE.md` y conecta `~/.claude/statusline.js`.
-3. **Codex:** registra `[mcp_servers.context-clean]` en `~/.codex/config.toml` y añade las reglas en `~/.codex/AGENTS.md`.
+1. **Antigravity:** instala el plugin en `~/.gemini/config/plugins/clean-context/` (`plugin.json`, `mcp_config.json`, `rules/AGENTS.md`) y conecta `~/.gemini/antigravity-cli/statusline.js`.
+2. **Claude Code:** registra `clean-context` en `~/.claude.json`, añade las reglas en `~/.claude/CLAUDE.md` y conecta `~/.claude/statusline.js`.
+3. **Codex:** registra `[mcp_servers.clean-context]` en `~/.codex/config.toml` y añade las reglas en `~/.codex/AGENTS.md`.
 
-También puedes usar el plugin o `.mcp.json` directamente por proyecto copiando `plugins/context-clean/`, `AGENTS.md`, `CLAUDE.md` y `.mcp.json`.
+También puedes usar el plugin o `.mcp.json` directamente por proyecto copiando `plugins/clean-context/`, `AGENTS.md`, `CLAUDE.md` y `.mcp.json`.
 
 ### OpenCode (bridge en vivo)
 
@@ -89,7 +89,7 @@ También puedes usar el plugin o `.mcp.json` directamente por proyecto copiando 
 // ~/.config/opencode/opencode.jsonc
 "mcp": {
   "servers": {
-    "context-clean": {
+    "clean-context": {
       "type": "local",
       "command": ["node", "<repo>/dist/index.js"],
       "protocol": "legacy"

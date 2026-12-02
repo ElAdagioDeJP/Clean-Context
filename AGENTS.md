@@ -1,6 +1,6 @@
-# Context-Clean — Reglas Maestras Multi-Agente
+# Clean-Context — Reglas Maestras Multi-Agente
 
-Estas reglas aplican **siempre** a todo agente en **Antigravity, Claude Code y Codex** que opere con el MCP `context-clean`.
+Estas reglas aplican **siempre** a todo agente en **Antigravity, Claude Code y Codex** que opere con el MCP `clean-context`.
 
 ## 1. Inicio de Sesión y Lectura de Herencia
 - Al iniciar una sesión en un proyecto, llama a `read_handoff` para verificar si existe un `.md` de herencia previo en `.agents/handoff/` (`LATEST.md`) y retomar desde el punto exacto.

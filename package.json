@@ -1,12 +1,12 @@
 {
-  "name": "context-clean",
+  "name": "clean-context",
   "version": "1.0.0",
   "packageManager": "pnpm@10.33.0",
   "description": "Multi-agent context control, handoff inheritance, solo/orchestrator mode, and herdr worker management MCP server for Antigravity, Claude Code, and Codex.",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "context-clean-mcp": "dist/index.js"
+    "clean-context-mcp": "dist/index.js"
   },
   "scripts": {
     "build": "tsc",
