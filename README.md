@@ -5,6 +5,7 @@
 # Clean-Context
 
 [![Node.js](https://img.shields.io/badge/Node.js-26+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![npm](https://img.shields.io/npm/v/clean-context-mcp?logo=npm)](https://www.npmjs.com/package/clean-context-mcp)
 [![MCP](https://img.shields.io/badge/MCP-Stdio%20Server-000000)](https://modelcontextprotocol.io/)
 [![Clients](https://img.shields.io/badge/Clients-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-6366f1)](#instalación-rápida)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -30,7 +31,7 @@ OpenCode              ──┘       ├── Telemetría: ~/.clean-context/te
 ### Herramientas MCP expuestas
 | Herramienta | Propósito |
 | :--- | :--- |
-| `get_context_status` | Lee el `statusline` de la sesión actual (o SQLite en Codex) y compara `%` usado vs límite por rol (`orchestrator`/`solo` vs `worker`). |
+| `get_context_status` | Lee la telemetría de la sesión y compara `%` usado vs límite por rol. Devuelve `status`, `requiredAction` y `mustSpawnWorker`. |
 | `get_config` / `update_config` | Lee o actualiza umbrales (`maxContextPercent`), modelos y `handoffDir` de forma global o por proyecto. |
 | `herdr_spawn` | Divide un pane en `herdr` e inicia un worker con `worker.model` y `worker.kind`, inyectando `CLEAN_CONTEXT_ROLE=worker`. |
 | `herdr_status` | Lista panes, agentes vivos en `herdr` y workers rastreados. |
@@ -59,12 +60,36 @@ OpenCode              ──┘       ├── Telemetría: ~/.clean-context/te
 }
 ```
 
-- **Modo Solo:** aplica `orchestrator.maxContextPercent` (50%), higiene de terminales y `create_handoff` al llegar al umbral sin forzar workers.
+- **Modo Solo:** aplica `orchestrator.maxContextPercent` (50%), higiene de terminales y, al llegar al límite, exige crear un subagente con `herdr_spawn` antes del handoff.
 - **Modo Orquestador:** delega subtareas exclusivamente con `herdr_spawn` usando `worker.model` y vigila que ni el orquestador (50%) ni los workers (25%) superen su límite.
+
+### Al llegar al límite
+Si `get_context_status` devuelve `status: "limit_reached"` y `mustSpawnWorker: true` (roles `solo`/`orchestrator`), el agente **debe** crear un subagente con `herdr_spawn` usando `worker.model` y un `prompt` con el siguiente paso exacto. Después ejecuta `create_handoff` y cierra la sesión. Si Herdr no está disponible, hace el handoff y se releva en una sesión nueva.
 
 ---
 
-## Instalación rápida
+## Instalar desde npm
+
+```bash
+npx -y clean-context-mcp
+```
+
+Configuración típica de cliente:
+
+```json
+{
+  "mcpServers": {
+    "clean-context": {
+      "command": "npx",
+      "args": ["-y", "clean-context-mcp"]
+    }
+  }
+}
+```
+
+Publicado en el MCP Registry oficial como `io.github.ElAdagioDeJP/clean-context`.
+
+## Instalación rápida (desarrollo)
 
 Requiere pnpm 10+ (`corepack enable pnpm` si no lo tienes).
 

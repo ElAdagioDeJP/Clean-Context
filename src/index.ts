@@ -25,7 +25,7 @@ function jsonResult(data: unknown) {
 
 server.tool(
   "get_context_status",
-  "Reads the current agent/session statusline telemetry and compares used context % against the configured limit for the agent's role (orchestrator/solo vs worker).",
+  "Reads the current agent/session context telemetry and compares used % against the configured limit for the agent's role. Returns status, requiredAction, and mustSpawnWorker; at the limit, solo/orchestrator must spawn a worker before handing off.",
   {
     role: z.enum(["orchestrator", "solo", "worker"]).optional(),
     client: z.enum(["antigravity", "claude", "codex", "opencode", "unknown"]).optional(),

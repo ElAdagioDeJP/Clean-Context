@@ -17,14 +17,19 @@ Estas reglas aplican **siempre** a todo agente en **Antigravity, Claude Code y C
 - **Modo Solo:** si trabajas directamente sin delegar subtareas, aplica únicamente el control de contexto (`orchestrator.maxContextPercent`), la higiene de terminales y la generación de handoff `.md` al acercarte o llegar al umbral. **No** lances workers innecesarios.
 - **Modo Orquestador:** cuando la tarea requiera paralelismo o delegación, coordina subtareas lanzando workers **exclusivamente** mediante `herdr_spawn` (usando el `worker.model` y `worker.kind` configurados). Monitorea con `herdr_status` y cierra cada worker terminado con `herdr_stop`. Vigila que ni el orquestador ni ningún worker supere su umbral.
 
-## 4. Handoff e Higiene de Terminales (Obligatorio al Límite)
-Cuando `get_context_status` devuelva `status: "warning"` (cerca del límite) o `status: "limit_reached"`:
-1. **Detén nuevas tareas** inmediatamente; termina solo el paso atómico en curso si es seguro.
-2. Si estás en **Modo Orquestador**, ejecuta `herdr_cleanup` para detectar y cerrar cualquier terminal huérfana, colgada o muerta.
-3. Ejecuta `create_handoff` con:
+## 4. Subagente, Handoff e Higiene de Terminales (Obligatorio al Límite)
+Cuando `get_context_status` devuelva `status: "warning"`:
+1. Termina solo el paso atómico en curso; no inicies trabajo nuevo.
+2. Prepara el resumen y el `nextStep` del handoff.
+
+Cuando devuelva `status: "limit_reached"`:
+1. **Detén nuevas tareas** inmediatamente.
+2. Si `mustSpawnWorker: true` (roles `solo`/`orchestrator`), **crea un subagente antes de cerrar**: llama a `herdr_spawn` con un nombre descriptivo, el `worker.model`/`worker.kind` de la config y un `prompt` con el `nextStep` exacto. Crear el subagente no es opcional. Si `herdr_spawn` falla porque Herdr no está disponible, continúa con el handoff y avísalo.
+3. Si estás en **Modo Orquestador**, ejecuta `herdr_cleanup` para cerrar terminales huérfanas, colgadas o muertas.
+4. Ejecuta `create_handoff` con:
    - `summary`: estado actual completo.
    - `decisions`: decisiones técnicas tomadas.
    - `filesTouched`: lista exacta de archivos modificados/creados.
-   - `activeWorkers`: workers que queden activos (si aplica).
-   - `nextStep`: instrucción exacta e inequívoca para que el siguiente agente continúe.
-4. Informa al usuario que el handoff quedó guardado y la sesión está lista para relevarse limpiamente.
+   - `activeWorkers`: workers activos, incluido el subagente recién creado.
+   - `nextStep`: instrucción exacta e inequívoca para continuar; el mismo texto que enviaste al subagente.
+5. Informa al usuario que el subagente quedó creado (si aplica), el handoff guardado y la sesión lista para relevarse.

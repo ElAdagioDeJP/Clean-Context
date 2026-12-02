@@ -29,6 +29,8 @@ export interface ContextStatusResult {
   usedPercent: number | null;
   remainingBudgetPercent: number | null;
   status: "ok" | "warning" | "limit_reached" | "unknown";
+  requiredAction: "none" | "spawn_worker" | "handoff";
+  mustSpawnWorker: boolean;
   recommendedAction: string;
   snapshot: TelemetrySnapshot | null;
 }
@@ -253,6 +255,8 @@ export async function getContextStatus(
       usedPercent: null,
       remainingBudgetPercent: null,
       status: "unknown",
+      requiredAction: "none",
+      mustSpawnWorker: false,
       recommendedAction:
         "No statusline telemetry found yet for this session. Proceed carefully and ensure statusline hooks are installed.",
       snapshot: null,
@@ -264,17 +268,24 @@ export async function getContextStatus(
   const warningThreshold = limitPercent * 0.8;
 
   let status: ContextStatusResult["status"] = "ok";
+  let requiredAction: ContextStatusResult["requiredAction"] = "none";
+  let mustSpawnWorker = false;
   let recommendedAction = `Context at ${usedPercent}% (limit ${limitPercent}% for ${role}). Safe to continue.`;
 
   if (usedPercent >= limitPercent) {
     status = "limit_reached";
-    recommendedAction =
-      role === "worker"
-        ? `LIMIT REACHED (${usedPercent}% >= ${limitPercent}%). Stop new work immediately, summarize your progress/files touched, and exit cleanly.`
-        : `LIMIT REACHED (${usedPercent}% >= ${limitPercent}%). Stop starting new tasks immediately. Run herdr_cleanup (if orchestrating workers) and call create_handoff before ending.`;
+    if (role === "worker") {
+      requiredAction = "handoff";
+      recommendedAction = `LIMIT REACHED (${usedPercent}% >= ${limitPercent}%). Stop new work immediately, summarize your progress/files touched, and exit cleanly.`;
+    } else {
+      requiredAction = "spawn_worker";
+      mustSpawnWorker = true;
+      recommendedAction = `LIMIT REACHED (${usedPercent}% >= ${limitPercent}%). Create a subagent now: call herdr_spawn with worker.model and a prompt containing the exact next step. Then call create_handoff and stop starting new work in this session.`;
+    }
   } else if (usedPercent >= warningThreshold) {
     status = "warning";
-    recommendedAction = `Approaching ${role} limit (${usedPercent}% / ${limitPercent}%). Wrap up the current atomic step and prepare handoff.`;
+    requiredAction = "handoff";
+    recommendedAction = `Approaching ${role} limit (${usedPercent}% / ${limitPercent}%). Wrap up the current atomic step and prepare the handoff; at the limit you must spawn a worker.`;
   }
 
   return {
@@ -283,6 +294,8 @@ export async function getContextStatus(
     usedPercent,
     remainingBudgetPercent,
     status,
+    requiredAction,
+    mustSpawnWorker,
     recommendedAction,
     snapshot,
   };

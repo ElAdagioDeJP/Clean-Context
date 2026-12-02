@@ -162,7 +162,28 @@ async function main() {
   );
   assert.equal(workerStatus.status, "limit_reached");
   assert.equal(workerStatus.limitPercent, 25);
-  console.log("   OK: role thresholds enforced (orchestrator=ok, worker=limit_reached at 30%)");
+  assert.equal(workerStatus.mustSpawnWorker, false);
+  assert.equal(workerStatus.requiredAction, "handoff");
+
+  // Baja el límite del orquestador a 25 para verificar que al límite exige subagente.
+  await client.callTool({
+    name: "update_config",
+    arguments: { scope: "project", cwd: tmpRoot, orchestratorMaxContextPercent: 25 },
+  });
+  const orchLimitStatus = parseToolJson(
+    await client.callTool({
+      name: "get_context_status",
+      arguments: { role: "orchestrator", sessionId: "threshold-test", cwd: tmpRoot },
+    })
+  );
+  assert.equal(orchLimitStatus.status, "limit_reached");
+  assert.equal(orchLimitStatus.mustSpawnWorker, true);
+  assert.equal(orchLimitStatus.requiredAction, "spawn_worker");
+  await client.callTool({
+    name: "update_config",
+    arguments: { scope: "project", cwd: tmpRoot, orchestratorMaxContextPercent: 45 },
+  });
+  console.log("   OK: role thresholds + forced worker at limit");
 
   console.log("5. Testing create_handoff & read_handoff...");
   const created = parseToolJson(
