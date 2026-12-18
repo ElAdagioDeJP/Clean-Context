@@ -96,8 +96,10 @@ function installAntigravityPlugin() {
     path.join(repoRoot, "plugins", "clean-context", "plugin.json"),
     path.join(targetDir, "plugin.json")
   );
+  // Root AGENTS.md is the single source of truth (the plugins/ copy is kept
+  // in sync by scripts/sync-assets.mjs for manual installs).
   fs.copyFileSync(
-    path.join(repoRoot, "plugins", "clean-context", "rules", "AGENTS.md"),
+    path.join(repoRoot, "AGENTS.md"),
     path.join(targetDir, "rules", "AGENTS.md")
   );
   const mcpCfg = {

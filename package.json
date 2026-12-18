@@ -1,6 +1,6 @@
 {
   "name": "clean-context-mcp",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "packageManager": "pnpm@10.33.0",
   "description": "Clean-Context: multi-agent context control, handoff inheritance, solo/orchestrator mode, and herdr worker management MCP server.",
   "type": "module",
@@ -38,7 +38,8 @@
     "start": "node dist/index.js",
     "install-global": "node scripts/install.mjs",
     "test": "pnpm run build && node tests/run-tests.mjs",
-    "prepack": "tsc"
+    "sync-assets": "node scripts/sync-assets.mjs",
+    "prepack": "node scripts/sync-assets.mjs && tsc"
   },
   "keywords": [
     "mcp",

@@ -1,7 +1,7 @@
 {
   "name": "clean-context",
   "description": "Context budget control, handoff inheritance, forced subagent at the limit, and herdr workers for multi-agent coding.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": {
     "name": "ElAdagioDeJP",
     "url": "https://github.com/ElAdagioDeJP"

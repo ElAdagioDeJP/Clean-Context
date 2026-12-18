@@ -1,0 +1,20 @@
+{
+  "name": "eladagiodejp",
+  "interface": {
+    "displayName": "ElAdagioDeJP Plugins"
+  },
+  "plugins": [
+    {
+      "name": "clean-context",
+      "source": {
+        "source": "local",
+        "path": "./plugins/clean-context"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

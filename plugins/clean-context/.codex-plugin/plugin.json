@@ -1,0 +1,41 @@
+{
+  "name": "clean-context",
+  "version": "1.3.0",
+  "description": "Context budget control, handoff inheritance, forced subagent at the limit, and herdr workers for multi-agent coding.",
+  "author": {
+    "name": "ElAdagioDeJP",
+    "url": "https://github.com/ElAdagioDeJP"
+  },
+  "homepage": "https://github.com/ElAdagioDeJP/Clean-Context",
+  "repository": "https://github.com/ElAdagioDeJP/Clean-Context",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "context",
+    "handoff",
+    "multi-agent",
+    "claude-code",
+    "codex",
+    "opencode"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Clean-Context",
+    "shortDescription": "Context control, handoff & herdr workers for coding agents",
+    "longDescription": "Per-role context budgets (solo/orchestrator 50%, worker 25%), Markdown handoff inheritance, forced subagent spawn at the limit, and herdr worker terminal management over MCP for Antigravity, Claude Code, Codex and OpenCode.",
+    "developerName": "ElAdagioDeJP",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/ElAdagioDeJP/Clean-Context",
+    "brandColor": "#6366f1",
+    "defaultPrompt": [
+      "Check my context status and limits",
+      "Create a handoff so the next session can continue",
+      "Spawn a worker for this subtask with herdr"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "clean-context": {
+      "command": "npx",
+      "args": ["-y", "clean-context-mcp@latest"]
+    }
+  }
+}
