@@ -4,13 +4,13 @@
 
 # Clean-Context
 
-[![Node.js](https://img.shields.io/badge/Node.js-26+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![npm](https://img.shields.io/npm/v/clean-context-mcp?logo=npm)](https://www.npmjs.com/package/clean-context-mcp)
 [![MCP](https://img.shields.io/badge/MCP-Stdio%20Server-000000)](https://modelcontextprotocol.io/)
-[![Clients](https://img.shields.io/badge/Clients-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-6366f1)](#instalación-rápida)
+[![Clients](https://img.shields.io/badge/Clients-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex%20%7C%20OpenCode-6366f1)](#instalación-rápida)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Sistema unificado multi-agente de **control de contexto**, **herencia (`handoff`)**, **modo Solo / Orquestador** y **gestión de workers con `herdr`** para **Antigravity (`agy`)**, **Claude Code** y **Codex**, construido sobre un único **Servidor MCP Local (Stdio)** en Node.js + TypeScript.
+Sistema unificado multi-agente de **control de contexto**, **herencia (`handoff`)**, **modo Solo / Orquestador** y **gestión de workers con `herdr`** para **Antigravity (`agy`)**, **Claude Code**, **Codex** y **OpenCode**, construido sobre un único **Servidor MCP Local (Stdio)** en Node.js + TypeScript.
 
 ---
 
@@ -82,6 +82,10 @@ En **Claude Code** también puedes instalarlo como plugin:
 /plugin marketplace add ElAdagioDeJP/Clean-Context
 /plugin install clean-context@eladagiodejp
 ```
+
+En **Codex** el repo trae su propio marketplace (`.agents/plugins/marketplace.json`) con el plugin `clean-context` (`plugins/clean-context/.codex-plugin/plugin.json` + skill + MCP): añades el repo como marketplace local y lo instalas desde el explorador de plugins de la app. En CLI, el camino soportado sigue siendo `npx clean-context-mcp@latest install` (registra el MCP en `~/.codex/config.toml`).
+
+En **Antigravity** y **OpenCode** no hay marketplace: el instalador registra MCP + reglas automáticamente (`npx clean-context-mcp@latest install`), que es todo lo que el servidor necesita. En OpenCode el `%` se lee en vivo de su API local, sin plugin JS ni hooks.
 
 O conectar solo el MCP en cualquier cliente:
 
@@ -156,3 +160,5 @@ Ejecuta la suite end-to-end (`tests/run-tests.mjs`):
 - Validación de umbrales `orchestrator` vs `worker`
 - Creación y lectura de handoff en `.agents/handoff/`
 - Consultas y ciclo real `split` + `herdr_stop` contra el servidor `herdr` activo
+
+La suite es hermética: no toca tus `statusline.js` reales ni escribe handoffs en el repo (todo va a un directorio temporal), y las pruebas en vivo de `herdr` se omiten si el servidor no está corriendo. Además verifica que la versión y las copias de assets estén sincronizadas: `pnpm sync-assets` propaga la versión de `package.json` a todos los manifiestos (`server.json`, plugins de Claude/Codex, `src/index.ts`) y sincroniza `AGENTS.md` y la skill dentro de `plugins/clean-context/` desde sus fuentes raíz. Corre automáticamente en `prepack`, antes de publicar.
