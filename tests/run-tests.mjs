@@ -23,52 +23,58 @@ async function main() {
   const tmpConfig = path.join(tmpHome, "config.json");
   fs.mkdirSync(tmpTelemetry, { recursive: true });
 
-  console.log("1. Testing statusline.js -> telemetry snapshot generation...");
-  const sampleAgyPath = path.join(
-    os.homedir(),
-    ".gemini",
-    "antigravity-cli",
-    "statusline-gemini-4-hydrogen-medium.json"
-  );
-  const sampleInput = fs.existsSync(sampleAgyPath)
-    ? fs.readFileSync(sampleAgyPath, "utf8")
-    : JSON.stringify({
-        session_id: "test-session-001",
-        cwd: repoRoot,
-        model: { id: "gemini-4-hydrogen", display_name: "Gemini 4 Hydrogen" },
-        context_window: {
-          used_percentage: 28.5,
-          total_input_tokens: 285000,
-          context_window_size: 1000000,
-        },
-      });
-
-  const agyStatusline = path.join(
-    os.homedir(),
-    ".gemini",
-    "antigravity-cli",
-    "statusline.js"
-  );
-  if (fs.existsSync(agyStatusline)) {
-    const rendered = execFileSync("node", [agyStatusline], {
-      input: sampleInput,
-      env: { ...process.env, CLEAN_CONTEXT_TELEMETRY_DIR: tmpTelemetry },
-      encoding: "utf8",
-      windowsHide: true,
-    });
-    assert.ok(rendered.length > 0, "statusline.js should render output");
-  } else {
-    fs.writeFileSync(
-      path.join(tmpTelemetry, "antigravity-test.json"),
-      JSON.stringify({
-        client: "antigravity",
-        sessionId: "test-session-001",
-        cwd: repoRoot,
-        usedPercentage: 28.5,
-        updatedAt: Date.now(),
-      })
-    );
+  console.log("0. Checking synced assets (version + rules/skill copies)...");
+  const pkgVersion = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "package.json"), "utf8")
+  ).version;
+  for (const rel of [
+    "server.json",
+    ".claude-plugin/plugin.json",
+    "plugins/clean-context/.codex-plugin/plugin.json",
+  ]) {
+    const v = JSON.parse(fs.readFileSync(path.join(repoRoot, rel), "utf8")).version;
+    assert.equal(v, pkgVersion, `${rel} version must match package.json (${pkgVersion})`);
   }
+  assert.equal(
+    fs.readFileSync(path.join(repoRoot, "plugins", "clean-context", "rules", "AGENTS.md"), "utf8"),
+    fs.readFileSync(path.join(repoRoot, "AGENTS.md"), "utf8"),
+    "plugins rules copy must match root AGENTS.md (run: pnpm sync-assets)"
+  );
+  assert.equal(
+    fs.readFileSync(
+      path.join(repoRoot, "plugins", "clean-context", "skills", "clean-context", "SKILL.md"),
+      "utf8"
+    ),
+    fs.readFileSync(path.join(repoRoot, "skills", "clean-context", "SKILL.md"), "utf8"),
+    "plugin skill copy must match root skill (run: pnpm sync-assets)"
+  );
+  console.log("   OK: version + copies in sync at v" + pkgVersion);
+
+  console.log("1. Testing shipped statusline telemetry writer -> snapshot generation...");
+  // Hermetic: exercise scripts/statusline-telemetry.cjs (the exact code the
+  // installer patches into statuslines) with a synthetic payload. Never touch
+  // the developer's real ~/.gemini or ~/.claude statusline files.
+  const sampleInput = JSON.stringify({
+    session_id: "test-session-001",
+    cwd: tmpRoot,
+    model: { id: "gemini-4-hydrogen", display_name: "Gemini 4 Hydrogen" },
+    context_window: {
+      used_percentage: 28.5,
+      total_input_tokens: 285000,
+      context_window_size: 1000000,
+    },
+  });
+  const telemetryRunner = path.join(tmpRoot, "run-statusline-telemetry.cjs");
+  fs.writeFileSync(
+    telemetryRunner,
+    `const fs = require("fs");\nconst { writeTelemetry } = require(${JSON.stringify(path.join(repoRoot, "scripts", "statusline-telemetry.cjs"))});\nwriteTelemetry("antigravity", JSON.parse(fs.readFileSync(0, "utf8")));\n`
+  );
+  execFileSync("node", [telemetryRunner], {
+    input: sampleInput,
+    env: { ...process.env, CLEAN_CONTEXT_TELEMETRY_DIR: tmpTelemetry },
+    encoding: "utf8",
+    windowsHide: true,
+  });
 
   const telemetryFiles = fs.readdirSync(tmpTelemetry);
   assert.ok(telemetryFiles.length > 0, "Telemetry snapshot file should exist");
@@ -190,7 +196,7 @@ async function main() {
     await client.callTool({
       name: "create_handoff",
       arguments: {
-        cwd: repoRoot,
+        cwd: tmpRoot,
         role: "orchestrator",
         contextUsedPercent: 48.2,
         summary: "Ejemplo de handoff generado durante la suite de pruebas de Clean-Context.",
@@ -210,7 +216,7 @@ async function main() {
   const readBack = parseToolJson(
     await client.callTool({
       name: "read_handoff",
-      arguments: { cwd: repoRoot },
+      arguments: { cwd: tmpRoot },
     })
   );
   assert.equal(readBack.found, true);
@@ -221,39 +227,46 @@ async function main() {
   const hStatus = parseToolJson(
     await client.callTool({ name: "herdr_status", arguments: {} })
   );
-  assert.equal(hStatus.ok, true, "herdr_status should succeed against running herdr server");
-  assert.ok(hStatus.totalPanes >= 1, "At least 1 herdr pane should be running");
-
-  const hClean = parseToolJson(
-    await client.callTool({
-      name: "herdr_cleanup",
-      arguments: { dryRun: true },
-    })
-  );
-  assert.equal(hClean.ok, true);
-
-  // Real non-intrusive pane split + close test against Clean-Context pane (or first pane)
-  const targetPane =
-    hStatus.agents.find((a) => a.cwd && a.cwd.toLowerCase().includes("clean-context"))?.pane_id ||
-    hStatus.agents[0]?.pane_id;
-  if (targetPane) {
-    const splitRaw = execFileSync(
-      "herdr",
-      ["pane", "split", "--pane", targetPane, "--direction", "right", "--cwd", repoRoot, "--no-focus"],
-      { encoding: "utf8", windowsHide: true }
+  if (!hStatus.ok) {
+    // Hermetic environments (CI, fresh machines) may not run herdr. The live
+    // pane checks are opt-in by availability, never a hard failure.
+    console.log(
+      `   SKIP: herdr unavailable (${hStatus.error || "unknown error"}); live pane tests skipped`
     );
-    const splitJson = JSON.parse(splitRaw);
-    const newPaneId = splitJson?.result?.pane?.pane_id;
-    assert.ok(newPaneId, "herdr pane split should return new pane_id");
+  } else {
+    assert.ok(hStatus.totalPanes >= 1, "At least 1 herdr pane should be running");
 
-    const stopRes = parseToolJson(
+    const hClean = parseToolJson(
       await client.callTool({
-        name: "herdr_stop",
-        arguments: { paneId: newPaneId },
+        name: "herdr_cleanup",
+        arguments: { dryRun: true },
       })
     );
-    assert.equal(stopRes.ok, true, "herdr_stop should cleanly close the test pane");
-    console.log(`   OK: live herdr pane split (${newPaneId}) & closed cleanly`);
+    assert.equal(hClean.ok, true);
+
+    // Real non-intrusive pane split + close test against Clean-Context pane (or first pane)
+    const targetPane =
+      hStatus.agents.find((a) => a.cwd && a.cwd.toLowerCase().includes("clean-context"))?.pane_id ||
+      hStatus.agents[0]?.pane_id;
+    if (targetPane) {
+      const splitRaw = execFileSync(
+        "herdr",
+        ["pane", "split", "--pane", targetPane, "--direction", "right", "--cwd", repoRoot, "--no-focus"],
+        { encoding: "utf8", windowsHide: true }
+      );
+      const splitJson = JSON.parse(splitRaw);
+      const newPaneId = splitJson?.result?.pane?.pane_id;
+      assert.ok(newPaneId, "herdr pane split should return new pane_id");
+
+      const stopRes = parseToolJson(
+        await client.callTool({
+          name: "herdr_stop",
+          arguments: { paneId: newPaneId },
+        })
+      );
+      assert.equal(stopRes.ok, true, "herdr_stop should cleanly close the test pane");
+      console.log(`   OK: live herdr pane split (${newPaneId}) & closed cleanly`);
+    }
   }
 
   await client.close();
